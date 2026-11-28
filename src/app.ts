@@ -1,6 +1,11 @@
 import express, { Request, Response } from "express";
+import { AppError } from "./utils/AppError";
+import globalErrorHandler from "./middleware/error.middleware";
+import authRouter from "./modules/auth/auth.route";
 
 const app = express();
+
+app.use(express.json());
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
@@ -9,5 +14,13 @@ app.get("/", (req: Request, res: Response) => {
     author: "Ronnie",
   });
 });
+
+app.use("/api/v1/auth", authRouter);
+
+app.use((req, res, next) => {
+  next(new AppError(404, "Route not found"));
+});
+
+app.use(globalErrorHandler);
 
 export default app;
