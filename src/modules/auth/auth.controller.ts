@@ -19,6 +19,23 @@ const signup = async (req: Request, res: Response) => {
   });
 };
 
+const login = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  if ([email, password].some((field) => !field)) {
+    throw new AppError(400, "Email and password are required");
+  }
+
+  const result = await authService.loginUser({ email, password });
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Login successful",
+    data: result,
+  });
+};
+
 export const authController = {
   signup,
+  login,
 };
