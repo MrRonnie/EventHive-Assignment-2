@@ -3,14 +3,10 @@ import { AppError } from "../utils/AppError";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import config from "../config/env";
 
-const authMiddleware = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+const verifyToken = async (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
   if (!authHeader) {
-    throw new AppError(401, " unauthorized access");
+    throw new AppError(401, "unauthorized access");
   }
 
   let authToken: string;
@@ -29,4 +25,12 @@ const authMiddleware = async (
   }
 };
 
-export default authMiddleware;
+const authorizedRoles = (...roles: string[]) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      throw new AppError(403, "Forbidden: You don't have access!");
+    }
+    next();
+  };
+};
+export const authMiddleware = { verifyToken, authorizedRoles };
