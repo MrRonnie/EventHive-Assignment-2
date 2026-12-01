@@ -17,6 +17,14 @@ const createEvent = async (req: Request, res: Response) => {
     throw new AppError(400, "All are required field");
   }
 
+  if (total_seats <= 0) {
+    throw new AppError(400, "total seats must be greater than 0");
+  }
+
+  if (price < 0) {
+    throw new AppError(400, "price must be 0 or greater");
+  }
+
   const result = await eventService.createEvent(
     title,
     description,
@@ -75,6 +83,13 @@ const updateEvent = async (req: Request, res: Response) => {
 
   const { title, description, category, date, location, total_seats, price } =
     req.body;
+
+  if (total_seats !== undefined && total_seats <= 0) {
+    throw new AppError(400, "total seats must be greater than 0");
+  }
+  if (price !== undefined && price < 0) {
+    throw new AppError(400, "price must be 0 or greater");
+  }
 
   if (
     [title, description, category, date, location, total_seats, price].every(

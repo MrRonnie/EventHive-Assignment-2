@@ -8,11 +8,11 @@ const createBooking = async (req: Request, res: Response) => {
 
   const user_id = req.user!.id;
 
-  if ([event_id, tickets_booked].some((field) => !field)) {
-    throw new AppError(400, "All are required field");
-  }
   if (event_id === undefined || tickets_booked === undefined) {
     throw new AppError(400, "All are required field");
+  }
+  if (tickets_booked <= 0) {
+    throw new AppError(400, "tickets booked must be at least 1");
   }
 
   const result = await bookingService.createBooking(

@@ -10,6 +10,10 @@ const signup = async (req: Request, res: Response) => {
     throw new AppError(400, "Name, email, and password are required");
   }
 
+  if (role !== undefined && role !== "attendee" && role !== "organizer") {
+    throw new AppError(400, "role must be attendee or organizer");
+  }
+
   const result = await authService.signupUser(name, email, password, role);
 
   sendResponse(res, {
