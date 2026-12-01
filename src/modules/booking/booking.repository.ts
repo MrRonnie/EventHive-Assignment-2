@@ -12,7 +12,7 @@ const createBooking = async (
     await client.query("BEGIN");
 
     await client.query(
-      `UPDATE events SET available_seats = available_seats - $1 WHERE id = $2`,
+      `UPDATE events SET available_seats = available_seats - $1, updated_at = NOW() WHERE id = $2`,
       [ticketsBooked, eventId],
     );
     const result = await client.query(
@@ -66,7 +66,7 @@ const cancelBooking = async (
       [bookingId],
     );
     await client.query(
-      `UPDATE events SET available_seats = available_seats + $1 WHERE id = $2`,
+      `UPDATE events SET available_seats = available_seats + $1, updated_at = NOW() WHERE id = $2`,
       [ticketsBooked, eventId],
     );
 
