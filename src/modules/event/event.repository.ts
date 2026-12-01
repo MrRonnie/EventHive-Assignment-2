@@ -86,6 +86,9 @@ const updateEvent = async (id: number, fields: object) => {
     values.push(value);
     counter = counter + 1;
   }
+
+  setParts.push("updated_at = NOW()");
+
   const updates = setParts.join(",");
 
   values.push(id);
