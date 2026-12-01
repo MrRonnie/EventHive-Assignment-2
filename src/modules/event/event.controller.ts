@@ -63,8 +63,67 @@ const getEventById = async (req: Request, res: Response) => {
   });
 };
 
+const updateEvent = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = Number(idParam);
+
+  if (Number.isNaN(id)) {
+    throw new AppError(400, "Invalid id");
+  }
+
+  const userId = req.user!.id;
+
+  const { title, description, category, date, location, total_seats, price } =
+    req.body;
+
+  if (
+    [title, description, category, date, location, total_seats, price].every(
+      (field) => field === undefined,
+    )
+  ) {
+    throw new AppError(400, "At least one field is required");
+  }
+
+  const result = await eventService.updateEvent(
+    id,
+    userId,
+    title,
+    description,
+    category,
+    date,
+    location,
+    total_seats,
+    price,
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Event updated successfully",
+    data: result,
+  });
+};
+
+const deleteEvent = async (req: Request, res: Response) => {
+  const idParam = req.params.id;
+  const id = Number(idParam);
+
+  if (Number.isNaN(id)) {
+    throw new AppError(400, "Invalid id");
+  }
+
+  const userId = req.user!.id;
+  await eventService.deleteEvent(id, userId);
+
+  sendResponse(res, {
+    statusCode: 200,
+    message: "Event deleted successfully",
+    data: null,
+  });
+};
+
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
+  deleteEvent,
 };

@@ -64,9 +64,62 @@ const getOrganizerById = async (id: number) => {
   return result;
 };
 
+const getConfirmedTicketsSold = async (eventId: number) => {
+  const result = await pool.query(
+    `
+        SELECT COALESCE(SUM(tickets_booked),0) AS sold
+        FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+        `,
+    [eventId],
+  );
+  return result;
+};
+
+const updateEvent = async (id: number, fields: object) => {
+  let setParts = [];
+  let values = [];
+  let counter = 1;
+
+  for (const [key, value] of Object.entries(fields)) {
+    setParts.push(key + " = $" + counter);
+    values.push(value);
+    counter = counter + 1;
+  }
+  const updates = setParts.join(",");
+
+  values.push(id);
+
+  const sql = `UPDATE events SET ${updates} WHERE id = $${counter} RETURNING *`;
+
+  const result = await pool.query(sql, values);
+  return result;
+};
+
+const confirmedBookings = async (eventId: number) => {
+  const result = await pool.query(
+    `
+        SELECT COUNT(*) AS count
+        FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+        `,
+    [eventId],
+  );
+  return result;
+};
+
+const deleteEvent = async (id: number) => {
+  const result = await pool.query(`DELETE FROM events WHERE id = $1`, [id]);
+  return result;
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
   getOrganizerById,
+  getConfirmedTicketsSold,
+  updateEvent,
+  confirmedBookings,
+  deleteEvent,
 };
